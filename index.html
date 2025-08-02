@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Biblioteca - Login</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <h1>Iniciar Sesión</h1>
+        <p class="login-sub">Ingresa tu usuario, contraseña y selecciona tu rol</p>
+        <form id="login-form" class="login-form-unique">
+            <label for="login-username">Usuario</label>
+            <input type="text" id="login-username" placeholder="Usuario" required>
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" placeholder="Contraseña" required>
+            <label for="login-rol">Rol</label>
+            <select id="login-rol" required>
+                <option value="">Selecciona rol</option>
+                <option value="admin">Administrador</option>
+                <option value="empleado">Empleado</option>
+            </select>
+            <button type="submit">Iniciar sesión</button>
+        </form>
+        <p class="login-info">* Demo: Admin (admin/admin123) | Empleado (empleado/empleado123)</p>
+    </div>
+    <script src="js/main.js"></script>
+</body>
+</html> 
