@@ -7,84 +7,49 @@ document.addEventListener('DOMContentLoaded', function() {
     const passwordInput = document.getElementById('login-password');
     const roleSelect = document.getElementById('login-rol');
 
-    // Credenciales de demostración
-    const credentials = {
-        admin: {
-            username: 'admin',
-            password: 'admin123',
-            role: 'admin',
-            redirect: 'admin.html'
-        },
-        empleado: {
-            username: 'empleado',
-            password: 'empleado123',
-            role: 'empleado',
-            redirect: 'empleado.html'
-        }
-    };
-
-    // Función para mostrar mensaje de error
-    function showError(message) {
-        alert(message);
-    }
-
-    // Función para mostrar mensaje de éxito
-    function showSuccess(message) {
-        alert(message);
-    }
-
-    // Función para validar credenciales
-    function validateCredentials(username, password, role) {
-        if (!username || !password || !role) {
-            return { valid: false, message: 'Por favor, completa todos los campos y selecciona un rol.' };
-        }
-
-        const userCredential = credentials[role];
-        if (!userCredential) {
-            return { valid: false, message: 'Rol no válido.' };
-        }
-
-        if (username === userCredential.username && password === userCredential.password) {
-            return { 
-                valid: true, 
-                message: `Bienvenido ${username}!`,
-                redirect: userCredential.redirect
-            };
-        } else {
-            return { 
-                valid: false, 
-                message: `Credenciales incorrectas para ${role === 'admin' ? 'administrador' : 'empleado'}.` 
-            };
-        }
-    }
-
     // Event listener para el formulario
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', async function(e) {
         e.preventDefault();
         
         const username = usernameInput.value.trim();
         const password = passwordInput.value.trim();
         const role = roleSelect.value;
 
-        // Validar credenciales
-        const result = validateCredentials(username, password, role);
-        
-        if (result.valid) {
-            // Mostrar mensaje de éxito
-            showSuccess(result.message);
+        // Validar campos
+        if (!username || !password || !role) {
+            showError('Por favor, completa todos los campos y selecciona un rol.');
+            return;
+        }
+
+        // Mostrar carga
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Iniciando sesión...';
+        submitBtn.disabled = true;
+
+        try {
+            // Llamar a la API de autenticación
+            const response = await api.login(username, password, role);
             
-            // Simular carga
-            const submitBtn = form.querySelector('button[type="submit"]');
-            const originalText = submitBtn.textContent;
-            submitBtn.textContent = 'Iniciando sesión...';
-            submitBtn.disabled = true;
-            
-            // Redirigir después de un breve delay
-            setTimeout(() => {
-                window.location.href = result.redirect;
-            }, 1000);
-        } else {
-            showError(result.message);
+            if (response.success) {
+                // Guardar datos del usuario en localStorage
+                localStorage.setItem('user', JSON.stringify(response.user));
+                
+                showSuccess(response.message);
+                
+                // Redirigir después de un breve delay
+                setTimeout(() => {
+                    window.location.href = response.redirect;
+                }, 1000);
+            } else {
+                showError(response.message);
+            }
+        } catch (error) {
+            showError('Error de conexión: ' + error.message);
+        } finally {
+            // Restaurar botón
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
         }
     });
 

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Login</title>
+</head>
+<body>
+    <h1>Test de Login</h1>
+    
+    <h2>1. Test del servidor</h2>
+    <button onclick="testServer()">Probar Servidor</button>
+    <div id="server-result"></div>
+    
+    <h2>2. Test de debug</h2>
+    <button onclick="testDebug()">Probar Debug</button>
+    <div id="debug-result"></div>
+    
+    <h2>3. Test de base de datos</h2>
+    <button onclick="testDatabase()">Probar Base de Datos</button>
+    <div id="database-result"></div>
+    
+    <h2>4. Test de autenticación</h2>
+    <form id="test-form">
+        <input type="text" id="username" placeholder="Usuario" value="admin"><br>
+        <input type="password" id="password" placeholder="Contraseña" value="admin123"><br>
+        <select id="role">
+            <option value="admin">Admin</option>
+            <option value="empleado">Empleado</option>
+        </select><br>
+        <button type="submit">Probar Login</button>
+    </form>
+    <div id="auth-result"></div>
+
+    <script>
+        async function testServer() {
+            try {
+                const response = await fetch('test-server.php');
+                const data = await response.json();
+                document.getElementById('server-result').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                document.getElementById('server-result').innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        async function testDebug() {
+            try {
+                const response = await fetch('debug-login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123',
+                        role: 'admin'
+                    })
+                });
+                const data = await response.json();
+                document.getElementById('debug-result').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                document.getElementById('debug-result').innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        async function testDatabase() {
+            try {
+                const response = await fetch('check-database.php');
+                const data = await response.json();
+                document.getElementById('database-result').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                document.getElementById('database-result').innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        document.getElementById('test-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            try {
+                const response = await fetch('api/auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password, role })
+                });
+                const data = await response.json();
+                document.getElementById('auth-result').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                document.getElementById('auth-result').innerHTML = 'Error: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html> 
